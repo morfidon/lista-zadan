@@ -11,21 +11,7 @@
     ],
     "defaultMode": "default"
   },
-  "worktree": {
-    "baseRef": "head"
-  },
   "hooks": {
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/straznik-sekretow.mjs\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
     "PreToolUse": [
       {
         "matcher": "Edit|Write",
@@ -59,17 +45,20 @@
           }
         ]
       }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/bramka-testow.mjs\"",
-            "timeout": 180
-          }
-        ]
-      }
     ]
+  },
+  "worktree": {
+    "baseRef": "head"
+  },
+  "extraKnownMarketplaces": {
+    "warsztat-zespolu": {
+      "source": {
+        "source": "github",
+        "repo": "morfidon/warsztat-zespolu"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "warsztat@warsztat-zespolu": true
   }
 }
