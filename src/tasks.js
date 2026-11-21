@@ -53,7 +53,7 @@ export function todayString(now = new Date()) {
 
 // Po terminie dopiero od następnego dnia; zrobione i bez terminu nigdy.
 export function isOverdue(task, today) {
-  return typeof task.dueDate === 'string' && !task.done && task.dueDate < today;
+  return typeof task.dueDate === 'string' && isValidDate(task.dueDate) && !task.done && task.dueDate < today;
 }
 
 // Tekst terminu do wyświetlenia: „dzisiaj” zamiast daty, gdy termin wypada dzisiaj.

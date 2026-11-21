@@ -129,6 +129,7 @@ test('isOverdue: po terminie dopiero od następnego dnia', () => {
 test('isOverdue: brak terminu, zła wartość albo zrobione to nie po terminie', () => {
   assert.equal(isOverdue({ id: 1, title: 'A', done: false }, '2026-03-10'), false);
   assert.equal(isOverdue({ id: 1, title: 'A', done: false, dueDate: 5 }, '2026-03-10'), false);
+  assert.equal(isOverdue({ id: 1, title: 'A', done: false, dueDate: '' }, '2026-03-10'), false);
   assert.equal(isOverdue({ id: 1, title: 'A', done: true, dueDate: '2026-03-01' }, '2026-03-10'), false);
 });
 
