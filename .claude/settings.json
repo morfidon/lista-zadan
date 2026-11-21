@@ -22,33 +22,15 @@
             "timeout": 10
           }
         ]
-      },
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/zwiezle-testy.mjs\"",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/linter-po-edycji.mjs\"",
-            "timeout": 60
-          }
-        ]
       }
     ]
   },
   "worktree": {
     "baseRef": "head"
+  },
+  "enabledPlugins": {
+    "warsztat@warsztat-zespolu": true,
+    "jakosc-js@warsztat-zespolu": true
   },
   "extraKnownMarketplaces": {
     "warsztat-zespolu": {
@@ -57,8 +39,5 @@
         "repo": "morfidon/warsztat-zespolu"
       }
     }
-  },
-  "enabledPlugins": {
-    "warsztat@warsztat-zespolu": true
   }
 }
