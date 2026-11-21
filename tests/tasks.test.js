@@ -172,7 +172,7 @@ test('createTask zapisuje niski i wysoki priorytet', () => {
 });
 
 test('createTask odrzuca nieznany priorytet', () => {
-  assert.throws(() => createTask('A', 1, undefined, 'pilny'), /Priorytet/);
+  assert.throws(() => createTask('A', 1, undefined, 'pilny'), /Priorytet musi być: niski, normalny albo wysoki\./);
 });
 
 test('addTask przekazuje priorytet', () => {

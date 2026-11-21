@@ -28,7 +28,7 @@ export function createTask(title, id = Date.now(), dueDate, priority = 'normal')
     throw new Error('Zadanie musi mieć treść.');
   }
   if (!PRIORITIES.includes(priority)) {
-    throw new Error('Priorytet musi być: low, normal albo high.');
+    throw new Error('Priorytet musi być: niski, normalny albo wysoki.');
   }
   let task = { id, title: clean, done: false };
   if (dueDate !== undefined && dueDate !== null && dueDate !== '') {
