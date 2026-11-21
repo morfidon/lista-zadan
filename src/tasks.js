@@ -116,6 +116,10 @@ export function countActive(tasks) {
   return tasks.filter((task) => !task.done).length;
 }
 
+export function countOverdue(tasks, today) {
+  return tasks.filter((task) => isOverdue(task, today)).length;
+}
+
 export function countDone(tasks) {
   return tasks.filter((task) => task.done).length;
 }

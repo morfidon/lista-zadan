@@ -7,6 +7,7 @@ import {
   removeTask,
   countActive,
   countDone,
+  countOverdue,
   moveDoneToEnd,
   todayString,
   isOverdue,
@@ -131,6 +132,19 @@ test('isOverdue: brak terminu, zła wartość albo zrobione to nie po terminie',
   assert.equal(isOverdue({ id: 1, title: 'A', done: false, dueDate: 5 }, '2026-03-10'), false);
   assert.equal(isOverdue({ id: 1, title: 'A', done: false, dueDate: '' }, '2026-03-10'), false);
   assert.equal(isOverdue({ id: 1, title: 'A', done: true, dueDate: '2026-03-01' }, '2026-03-10'), false);
+});
+
+test('countOverdue liczy tylko niezrobione zadania z minionym terminem', () => {
+  const tasks = [
+    { id: 1, title: 'A', done: false, dueDate: '2026-03-09' },
+    { id: 2, title: 'B', done: false, dueDate: '2026-03-10' },
+    { id: 3, title: 'C', done: true, dueDate: '2026-03-01' },
+    { id: 4, title: 'D', done: false },
+    { id: 5, title: 'E', done: false, dueDate: '2026-02-28' },
+    { id: 6, title: 'F', done: false, dueDate: '' },
+  ];
+  assert.equal(countOverdue(tasks, '2026-03-10'), 2);
+  assert.equal(countOverdue([], '2026-03-10'), 0);
 });
 
 test('formatDue pokazuje „dzisiaj” dla dzisiejszego terminu, a datę dla pozostałych', () => {

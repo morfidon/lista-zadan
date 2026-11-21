@@ -6,6 +6,7 @@ import {
   removeTask,
   moveDoneToEnd,
   countActive,
+  countOverdue,
   filterTasks,
   searchTasks,
   sortByPriority,
@@ -23,6 +24,7 @@ const dueInput = document.querySelector('#task-due');
 const priorityInput = document.querySelector('#task-priority');
 const list = document.querySelector('#tasks');
 const counter = document.querySelector('#counter');
+const overdueCounter = document.querySelector('#overdue-counter');
 const empty = document.querySelector('#empty');
 const searchInput = document.querySelector('#search');
 
@@ -129,6 +131,9 @@ function render() {
 
   const active = countActive(tasks);
   counter.textContent = `Do zrobienia: ${active}`;
+  const overdue = countOverdue(tasks, today);
+  overdueCounter.textContent = `Po terminie: ${overdue}`;
+  overdueCounter.classList.toggle('has-overdue', overdue > 0);
   for (const button of filterButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
   }

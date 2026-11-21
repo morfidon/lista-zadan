@@ -198,6 +198,17 @@ h1 {
   cursor: pointer;
 }
 
+.overdue-counter {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.overdue-counter.has-overdue {
+  color: var(--danger);
+  font-weight: 600;
+}
+
 .tasks {
   list-style: none;
   margin: 0;
