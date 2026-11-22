@@ -4,6 +4,7 @@ import {
   addTask,
   toggleTask,
   removeTask,
+  restoreTask,
   moveDoneToEnd,
   countActive,
   countOverdue,
@@ -62,6 +63,47 @@ function setRecoveryVisible(visible) {
 
 document.querySelector('#recovery-close').addEventListener('click', () => setRecoveryVisible(false));
 
+// Cofnięcie usunięcia: pamiętamy tylko ostatnio usunięte zadanie i jego pozycję.
+// Komunikat znika przy każdej zmianie listy (update), więc pozycja jest wciąż aktualna.
+const undo = document.querySelector('#undo');
+const undoMessage = document.querySelector('#undo-message');
+let lastRemoved = null;
+
+function setLastRemoved(removed) {
+  lastRemoved = removed;
+  undo.hidden = removed === null;
+  if (removed) {
+    undoMessage.textContent = `Usunięto zadanie „${removed.task.title}”.`;
+  }
+}
+
+function removeWithUndo(id) {
+  const index = tasks.findIndex((task) => task.id === id);
+  if (index === -1) {
+    return;
+  }
+  const task = tasks[index];
+  update(removeTask(tasks, id));
+  setLastRemoved({ task, index });
+}
+
+// Przycisk „Cofnij” znika, więc fokus przechodzi na przywrócone zadanie (o ile jest widoczne w filtrze).
+function undoRemove() {
+  if (!lastRemoved) {
+    return;
+  }
+  const { id } = lastRemoved.task;
+  update(restoreTask(tasks, lastRemoved.task, lastRemoved.index));
+  const restored = [...list.children].find((item) => item.dataset.id === String(id));
+  (restored?.querySelector('input') ?? input).focus();
+}
+
+document.querySelector('#undo-button').addEventListener('click', undoRemove);
+document.querySelector('#undo-close').addEventListener('click', () => {
+  setLastRemoved(null);
+  input.focus();
+});
+
 const loaded = loadTasks();
 setRecoveryVisible(loaded.corrupted);
 let tasks = loaded.tasks;
@@ -77,6 +119,7 @@ for (const button of filterButtons) {
 }
 
 function update(next) {
+  setLastRemoved(null);
   tasks = next;
   saveTasks(tasks);
   render();
@@ -85,6 +128,7 @@ function update(next) {
 function createTaskItem(task, today) {
   const item = document.createElement('li');
   item.className = task.done ? 'task done' : 'task';
+  item.dataset.id = String(task.id);
 
   const checkbox = document.createElement('input');
   checkbox.type = 'checkbox';
@@ -101,7 +145,7 @@ function createTaskItem(task, today) {
   remove.className = 'remove';
   remove.textContent = '×';
   remove.setAttribute('aria-label', `Usuń: ${task.title}`);
-  remove.addEventListener('click', () => update(removeTask(tasks, task.id)));
+  remove.addEventListener('click', () => removeWithUndo(task.id));
 
   const priority = getPriority(task);
   const badge = document.createElement('span');

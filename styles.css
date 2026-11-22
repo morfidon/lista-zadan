@@ -198,6 +198,47 @@ h1 {
   cursor: pointer;
 }
 
+.undo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.undo[hidden] {
+  display: none;
+}
+
+.undo p {
+  flex: 1;
+  margin: 0;
+}
+
+.undo-button {
+  padding: 4px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.undo-close {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
 .overdue-counter {
   margin: 0 0 8px;
   color: var(--muted);

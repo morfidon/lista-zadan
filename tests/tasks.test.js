@@ -5,6 +5,7 @@ import {
   addTask,
   toggleTask,
   removeTask,
+  restoreTask,
   countActive,
   countDone,
   countOverdue,
@@ -58,6 +59,33 @@ test('removeTask usuwa zadanie o danym id', () => {
     { id: 2, title: 'B', done: false },
   ];
   assert.deepEqual(removeTask(tasks, 1).map((task) => task.id), [2]);
+});
+
+test('restoreTask wstawia zadanie na dawną pozycję i nie zmienia starej listy', () => {
+  const task = { id: 2, title: 'B', done: true, dueDate: '2026-11-22', priority: 'high', repeat: 'daily' };
+  const before = [
+    { id: 1, title: 'A', done: false },
+    { id: 3, title: 'C', done: false },
+  ];
+  const after = restoreTask(before, task, 1);
+  assert.deepEqual(after.map((other) => other.id), [1, 2, 3]);
+  assert.deepEqual(after[1], task);
+  assert.deepEqual(before.map((other) => other.id), [1, 3]);
+});
+
+test('restoreTask obcina pozycję spoza listy do jej początku albo końca', () => {
+  const tasks = [{ id: 1, title: 'A', done: false }];
+  const task = { id: 2, title: 'B', done: false };
+  assert.deepEqual(restoreTask(tasks, task, 5).map((other) => other.id), [1, 2]);
+  assert.deepEqual(restoreTask(tasks, task, -1).map((other) => other.id), [2, 1]);
+  assert.deepEqual(restoreTask([], task, 0), [task]);
+});
+
+test('restoreTask nie dubluje zadania, które już jest na liście', () => {
+  const tasks = [{ id: 1, title: 'A', done: false }];
+  const after = restoreTask(tasks, { id: 1, title: 'A', done: false }, 0);
+  assert.deepEqual(after, tasks);
+  assert.notEqual(after, tasks);
 });
 
 test('moveDoneToEnd przenosi zrobione na koniec, zachowuje kolejność i nie zmienia starej listy', () => {

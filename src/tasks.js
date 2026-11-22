@@ -79,6 +79,16 @@ export function removeTask(tasks, id) {
   return tasks.filter((task) => task.id !== id);
 }
 
+// Cofnięcie usunięcia: wstawia zadanie z powrotem na pozycję index (obciętą do długości listy).
+// Gdy zadanie o tym id już jest na liście, zwraca jej kopię bez zmian.
+export function restoreTask(tasks, task, index) {
+  if (tasks.some((other) => other.id === task.id)) {
+    return [...tasks];
+  }
+  const at = Math.min(Math.max(index, 0), tasks.length);
+  return [...tasks.slice(0, at), task, ...tasks.slice(at)];
+}
+
 export function moveDoneToEnd(tasks) {
   return [...tasks.filter((task) => !task.done), ...tasks.filter((task) => task.done)];
 }
