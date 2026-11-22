@@ -1,6 +1,7 @@
 ---
 paths:
   - "tests/**"
+  - "e2e/**"
 ---
 
 # Reguły testów

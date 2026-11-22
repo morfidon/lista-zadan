@@ -10,7 +10,7 @@ Lista zadań jest projektem kursowym. Kursant czyta kod aplikacji i zmienia go r
 
 Aplikacja to tylko HTML, CSS i JavaScript w modułach ES, które przeglądarka ładuje bezpośrednio, bez bundlera. Serwer `server.js` korzysta wyłącznie z modułów wbudowanych w Node.js. Testy piszemy na `node:test` i `node:assert/strict`.
 
-Wolno dodać tylko narzędzia do sprawdzania kodu (ESLint, Stylelint) i wyłącznie jako `devDependencies`.
+Wolno dodać tylko narzędzia do sprawdzania kodu (ESLint, Stylelint) i wyłącznie jako `devDependencies`. Wyjątek rozszerza [0004](0004-playwright-do-testow-e2e.md): Playwright do testów end-to-end.
 
 ## Dlaczego
 

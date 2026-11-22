@@ -81,6 +81,33 @@ test('restoreTask obcina pozycję spoza listy do jej początku albo końca', () 
   assert.deepEqual(restoreTask([], task, 0), [task]);
 });
 
+// Zasada z nagłówka tasks.js. Nowa funkcja zwracająca listę trafia też tutaj.
+test('każda funkcja listy zwraca nową tablicę i nie zmienia listy wejściowej', () => {
+  const calls = {
+    addTask: (tasks) => addTask(tasks, 'X', 9),
+    toggleTask: (tasks) => toggleTask(tasks, 1),
+    removeTask: (tasks) => removeTask(tasks, 1),
+    restoreTask: (tasks) => restoreTask(tasks, { id: 9, title: 'X', done: false }, 1),
+    'restoreTask (duplikat)': (tasks) => restoreTask(tasks, tasks[0], 0),
+    moveDoneToEnd: (tasks) => moveDoneToEnd(tasks),
+    sortByPriority: (tasks) => sortByPriority(tasks),
+    'filterTasks (all)': (tasks) => filterTasks(tasks, 'all'),
+    'filterTasks (active)': (tasks) => filterTasks(tasks, 'active'),
+    'filterTasks (done)': (tasks) => filterTasks(tasks, 'done'),
+    'searchTasks (pusty)': (tasks) => searchTasks(tasks, ''),
+    'searchTasks (tekst)': (tasks) => searchTasks(tasks, 'a'),
+  };
+  for (const [name, call] of Object.entries(calls)) {
+    const tasks = [
+      { id: 1, title: 'A', done: true },
+      { id: 2, title: 'B', done: false, priority: 'high' },
+    ];
+    const copy = structuredClone(tasks);
+    assert.notEqual(call(tasks), tasks, `${name} zwraca tę samą tablicę`);
+    assert.deepEqual(tasks, copy, `${name} zmienia listę wejściową`);
+  }
+});
+
 test('restoreTask nie dubluje zadania, które już jest na liście', () => {
   const tasks = [{ id: 1, title: 'A', done: false }];
   const after = restoreTask(tasks, { id: 1, title: 'A', done: false }, 0);
