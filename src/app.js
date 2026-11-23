@@ -107,6 +107,8 @@ document.querySelector('#undo-close').addEventListener('click', () => {
 const loaded = loadTasks();
 setRecoveryVisible(loaded.corrupted);
 let tasks = loaded.tasks;
+// eslint-disable-next-line no-unused-vars
+const oldFilter = 'all';
 let filter = 'all';
 
 searchInput.addEventListener('input', () => render());
