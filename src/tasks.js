@@ -133,3 +133,35 @@ export function countOverdue(tasks, today) {
 export function countDone(tasks) {
   return tasks.filter((task) => task.done).length;
 }
+
+const EMPTY_MESSAGES = {
+  all: 'Brak zadań. Dodaj pierwsze!',
+  active: 'Nic do zrobienia. Odpocznij!',
+  done: 'Żadne zadanie nie jest jeszcze zrobione.',
+};
+
+// Widok listy: to, co widać na ekranie dla danych zadań i ustawień widoku.
+// Zadania w kolejności widoku, zawężone filtrem i wyszukiwaniem. Liczniki liczą się
+// z całej listy, niezależnie od filtra i wyszukiwania. emptyMessage to komunikat
+// pustej listy albo null, gdy jakieś zadanie jest widoczne.
+export function listView(tasks, { filter = 'all', query = '' } = {}, today = todayString()) {
+  // searchTasks sam obcina spacje; tu obcięty tekst jest potrzebny do komunikatu.
+  const cleanQuery = String(query ?? '').trim();
+  const visible = searchTasks(filterTasks(sortByPriority(tasks), filter), cleanQuery);
+  let emptyMessage = null;
+  if (visible.length === 0) {
+    if (tasks.length === 0) {
+      emptyMessage = EMPTY_MESSAGES.all;
+    } else if (cleanQuery && filterTasks(tasks, filter).length > 0) {
+      emptyMessage = `Brak zadań pasujących do „${cleanQuery}”.`;
+    } else {
+      emptyMessage = EMPTY_MESSAGES[filter] ?? EMPTY_MESSAGES.all;
+    }
+  }
+  return {
+    tasks: visible,
+    activeCount: countActive(tasks),
+    overdueCount: countOverdue(tasks, today),
+    emptyMessage,
+  };
+}

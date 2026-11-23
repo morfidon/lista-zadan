@@ -6,11 +6,7 @@ import {
   removeTask,
   restoreTask,
   moveDoneToEnd,
-  countActive,
-  countOverdue,
-  filterTasks,
-  searchTasks,
-  sortByPriority,
+  listView,
   todayString,
   isOverdue,
   formatDue,
@@ -49,11 +45,6 @@ themeToggle.addEventListener('click', () => {
 applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 
 const filterButtons = document.querySelectorAll('#filters button');
-const emptyMessages = {
-  all: 'Brak zadań. Dodaj pierwsze!',
-  active: 'Nic do zrobienia. Odpocznij!',
-  done: 'Żadne zadanie nie jest jeszcze zrobione.',
-};
 
 const recovery = document.querySelector('#recovery');
 
@@ -165,30 +156,18 @@ function createTaskItem(task, today) {
 }
 
 function render() {
-  list.replaceChildren();
   const today = todayString();
-  const query = searchInput.value.trim();
-  const visible = searchTasks(filterTasks(sortByPriority(tasks), filter), query);
-  for (const task of visible) {
-    list.append(createTaskItem(task, today));
-  }
+  const view = listView(tasks, { filter, query: searchInput.value }, today);
+  list.replaceChildren(...view.tasks.map((task) => createTaskItem(task, today)));
 
-  const active = countActive(tasks);
-  counter.textContent = `Do zrobienia: ${active}`;
-  const overdue = countOverdue(tasks, today);
-  overdueCounter.textContent = `Po terminie: ${overdue}`;
-  overdueCounter.classList.toggle('has-overdue', overdue > 0);
+  counter.textContent = `Do zrobienia: ${view.activeCount}`;
+  overdueCounter.textContent = `Po terminie: ${view.overdueCount}`;
+  overdueCounter.classList.toggle('has-overdue', view.overdueCount > 0);
   for (const button of filterButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
   }
-  if (tasks.length === 0) {
-    empty.textContent = emptyMessages.all;
-  } else if (query && filterTasks(tasks, filter).length > 0) {
-    empty.textContent = `Brak zadań pasujących do „${query}”.`;
-  } else {
-    empty.textContent = emptyMessages[filter];
-  }
-  empty.hidden = visible.length > 0;
+  empty.textContent = view.emptyMessage ?? '';
+  empty.hidden = view.emptyMessage === null;
 }
 
 form.addEventListener('submit', (event) => {
