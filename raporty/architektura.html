@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Przegląd architektury</title>
+  <style>
+    :root {
+      --bg: #f6f5f2;
+      --surface: #fff;
+      --text: #1d1d1f;
+      --muted: #5f5f66;
+      --border: #dedcd6;
+      --code-bg: #f0eee9;
+      --accent: #c46a0c;
+      --accent-bg: #fdf1e2;
+      --two-way: #1f7a4a;
+      --two-way-bg: #e3f4ea;
+      --one-way: #a3302a;
+      --one-way-bg: #fbe5e3;
+      --link: #1f5fbf;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161618;
+        --surface: #1f1f22;
+        --text: #ececee;
+        --muted: #a2a2aa;
+        --border: #34343a;
+        --code-bg: #26262b;
+        --accent: #f2a04a;
+        --accent-bg: #2e2416;
+        --two-way: #6fd39b;
+        --two-way-bg: #183024;
+        --one-way: #f28b82;
+        --one-way-bg: #3a1d1b;
+        --link: #8ab4ff;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px 16px 64px;
+    }
+
+    h1 { font-size: 1.9rem; margin: 0 0 4px; }
+    h2 { font-size: 1.35rem; margin: 40px 0 12px; }
+    h3 { font-size: 1.1rem; margin: 0 0 8px; }
+    h4 { font-size: .8rem; margin: 16px 0 6px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    p, ul { margin: 0 0 10px; }
+    a { color: var(--link); }
+    .meta { color: var(--muted); margin: 0; }
+
+    code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .88em; }
+    :not(pre) > code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+
+    pre {
+      margin: 0;
+      padding: 12px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: .85rem;
+      line-height: 1.45;
+    }
+
+    .first-move {
+      border: 2px solid var(--accent);
+      background: var(--accent-bg);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-top: 24px;
+    }
+
+    .first-move h2 { margin-top: 0; color: var(--accent); }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: .92rem;
+    }
+
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin: 18px 0;
+    }
+
+    .where { color: var(--muted); margin-bottom: 6px; }
+
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .compare > div { min-width: 0; }
+
+    @media (min-width: 860px) {
+      .compare { grid-template-columns: 1fr 1fr; }
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: .8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .two-way { color: var(--two-way); background: var(--two-way-bg); }
+    .one-way { color: var(--one-way); background: var(--one-way-bg); }
+    .kind { color: var(--muted); border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Przegląd architektury</h1>
+  <p class="meta">23 listopada 2026 · 30 ostatnich commitów, od <code>e3a025e</code> (13.10.2026) do <code>151dc8b</code> (23.11.2026) · w kodzie niczego nie zmieniono</p>
+
+  <section class="first-move">
+    <h2>Pierwszy ruch</h2>
+    <p><strong>Dodać do <code>src/tasks.js</code> jedną funkcję odczytu terminu, <code>getDueDate(task)</code>, i czytać termin wyłącznie przez nią: w <code>isOverdue</code> i w <code>createTaskItem</code> w <code>src/app.js</code></strong> (<a href="#p1">problem 1</a>).</p>
+    <p>Kolejność: najpierw test w <code>tests/tasks.test.js</code>, że <code>getDueDate</code> zwraca <code>null</code> dla zadania bez pola, z pustym tekstem, liczbą i nieistniejącą datą, a datę RRRR-MM-DD bez zmian. Potem funkcja, potem zamiana dwóch odczytów <code>task.dueDate</code>. Sukces poznasz po zielonym <code>npm test</code>, <code>npm run lint</code> i <code>npm run test:e2e</code> oraz po tym, że zadanie z <code>dueDate: ""</code> w localStorage przestaje pokazywać pusty napis „Termin: ”.</p>
+    <p>Dlaczego ta: wprowadza w życie wymóg z decyzji 0003, który już jest spisany, usuwa prawdziwy błąd na ekranie, dotyka dwóch najgorętszych plików z kodem, nie zmienia formatu zapisu i cofa się jednym <code>git revert</code>. Wysiłek mały.</p>
+  </section>
+
+  <h2>Gorące miejsca</h2>
+  <p>Liczba commitów, w których plik się zmienił, i suma linii dodanych / usuniętych. <code>package-lock.json</code> pominięty.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Plik</th><th>Commity</th><th>Linie + / −</th><th>Analiza</th></tr></thead>
+      <tbody>
+        <tr><td><code>tests/tasks.test.js</code></td><td class="num">8</td><td class="num">183 / 5</td><td>tak</td></tr>
+        <tr><td><code>.claude/settings.json</code></td><td class="num">8</td><td class="num">79 / 51</td><td>nie (konfiguracja Claude Code)</td></tr>
+        <tr><td><code>src/tasks.js</code></td><td class="num">7</td><td class="num">61 / 5</td><td>tak</td></tr>
+        <tr><td><code>CLAUDE.md</code></td><td class="num">5</td><td class="num">23 / 22</td><td>jako odniesienie</td></tr>
+        <tr><td><code>docs/slowniczek.md</code></td><td class="num">4</td><td class="num">23 / 0</td><td>jako odniesienie</td></tr>
+        <tr><td><code>.claude/rules/testy.md</code></td><td class="num">4</td><td class="num">12 / 0</td><td>jako odniesienie</td></tr>
+        <tr><td><code>src/app.js</code></td><td class="num">3</td><td class="num">58 / 30</td><td>tak</td></tr>
+        <tr><td><code>styles.css</code></td><td class="num">3</td><td class="num">54 / 0</td><td>tak (tylko pod kątem nazw)</td></tr>
+        <tr><td><code>eslint.config.js</code></td><td class="num">3</td><td class="num">35 / 1</td><td>tak</td></tr>
+        <tr><td><code>index.html</code></td><td class="num">2</td><td class="num">7 / 0</td><td>tak</td></tr>
+        <tr><td><code>package.json</code></td><td class="num">2</td><td class="num">3 / 1</td><td>tak (decyzje 0001, 0004)</td></tr>
+        <tr><td><code>stylelint.config.js</code></td><td class="num">2</td><td class="num">7 / 0</td><td>tak</td></tr>
+        <tr><td><code>e2e/cofnij.e2e.mjs</code></td><td class="num">1</td><td class="num">135 / 0</td><td>tak (co pokrywa)</td></tr>
+        <tr><td><code>src/storage.js</code></td><td class="num">0</td><td class="num">—</td><td>tylko odniesienia z <code>app.js</code> i <code>index.html</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h4>Pliki zmieniane razem</h4>
+  <ul>
+    <li><code>src/tasks.js</code> + <code>tests/tasks.test.js</code> — w 5 z 7 commitów <code>tasks.js</code>. Zdrowa para: logika i jej testy.</li>
+    <li><code>src/app.js</code> + <code>src/tasks.js</code> — we wszystkich 3 commitach <code>app.js</code> (<code>82885fd</code>, <code>20e40ec</code>, <code>2be35e3</code>). Każda funkcja dotyka obu warstw.</li>
+    <li><code>index.html</code> + <code>src/app.js</code> + <code>src/tasks.js</code> + <code>styles.css</code> + testy — razem w <code>20e40ec</code> (cofnięcie usunięcia) i <code>2be35e3</code> (licznik po terminie). Nowa funkcja to dziś pięć plików.</li>
+  </ul>
+
+  <h2>Podsumowanie</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Problem</th><th>Rodzaj</th><th>Drzwi</th><th>Zasięg szkód</th><th>Wysiłek</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#p1">1</a></td><td>Termin czytany wprost, bez funkcji odczytu</td><td>sprzeczne z decyzją 0003, ta sama zasada w kilku miejscach</td><td><span class="tag two-way">dwukierunkowe</span></td><td>mały</td><td>mały</td></tr>
+        <tr><td><a href="#p2">2</a></td><td>„Zrobione na końcu” w czterech miejscach</td><td>ta sama zasada, płytki moduł</td><td><span class="tag two-way">dwukierunkowe</span></td><td>mały</td><td>mały</td></tr>
+        <tr><td><a href="#p3">3</a></td><td>Cofnięcie usunięcia liczone w <code>app.js</code></td><td>logika w interfejsie</td><td><span class="tag two-way">dwukierunkowe</span></td><td>średni</td><td>średni</td></tr>
+        <tr><td><a href="#p4">4</a></td><td>Treść zadania sprawdzana w formularzu i w <code>createTask</code></td><td>logika w interfejsie, ta sama zasada</td><td><span class="tag two-way">dwukierunkowe</span></td><td>mały</td><td>mały</td></tr>
+        <tr><td><a href="#p5">5</a></td><td>Kroki widoku listy eksportowane tylko dla testów</td><td>płytki moduł</td><td><span class="tag two-way">dwukierunkowe</span></td><td>mały (tylko testy)</td><td>średni</td></tr>
+        <tr><td><a href="#p6">6</a></td><td>Priorytet: wartości, etykiety i domyślny w trzech plikach</td><td>ta sama zasada</td><td><span class="tag two-way">dwukierunkowe</span></td><td>mały</td><td>mały</td></tr>
+        <tr><td><a href="#p7">7</a></td><td>Pojęcia bez wpisu w słowniczku, uszkodzony zapis pod trzema nazwami</td><td>słowa niezgodne ze słowniczkiem</td><td><span class="tag two-way">dwukierunkowe</span> w kodzie, <span class="tag one-way">jednokierunkowe</span> dla kluczy</td><td>mały</td><td>mały</td></tr>
+        <tr><td><a href="#p8">8</a></td><td>Klucze localStorage zapisane poza <code>storage.js</code></td><td>ta sama zasada</td><td><span class="tag one-way">jednokierunkowe</span>, jeśli zmienić klucz</td><td>średni (dane użytkownika)</td><td>mały</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Problemy</h2>
+
+  <section class="card" id="p1">
+    <h3>1. Termin czytany wprost, bez funkcji odczytu</h3>
+    <p class="where"><span class="tag kind">sprzeczne z decyzją 0003</span> <span class="tag kind">ta sama zasada w kilku miejscach</span> · <code>src/tasks.js:56</code>, <code>src/app.js:148–151</code></p>
+    <p>Decyzja 0003 wymaga: „Każde nowe pole ma jedną funkcję odczytu, która zwraca wartość domyślną przy braku pola albo nieznanej wartości. W reszcie kodu nie czytamy tego pola bezpośrednio.” Priorytet ma <code>getPriority</code>, termin nie ma. Skutek: <code>isOverdue</code> sprawdza termin dokładnie (typ i poprawna data), a <code>app.js</code> tylko typ. Zadanie z <code>dueDate: ""</code> albo <code>"2026-02-31"</code> (test w <code>tests/tasks.test.js:193</code> zakłada, że takie dane istnieją) nie jest po terminie, ale na ekranie dostaje napis „Termin: ” albo „Termin: 2026-02-31”.</p>
+    <div class="compare">
+      <div>
+        <h4>Przed</h4>
+<pre><code>// src/tasks.js:55–57
+export function isOverdue(task, today) {
+  return typeof task.dueDate === 'string' &amp;&amp; isValidDate(task.dueDate)
+    &amp;&amp; !task.done &amp;&amp; task.dueDate &lt; today;
+}
+
+// src/app.js:148–153
+if (typeof task.dueDate === 'string') {
+  const due = document.createElement('span');
+  due.className = isOverdue(task, today) ? 'due overdue' : 'due';
+  due.textContent = formatDue(task.dueDate, today);
+  item.append(due);
+}</code></pre>
+      </div>
+      <div>
+        <h4>Po (szkic)</h4>
+<pre><code>// src/tasks.js
+// Brak pola (stare zapisy) albo zła wartość oznacza zadanie bez terminu.
+export function getDueDate(task) {
+  return typeof task.dueDate === 'string' &amp;&amp; isValidDate(task.dueDate)
+    ? task.dueDate : null;
+}
+
+export function isOverdue(task, today) {
+  const due = getDueDate(task);
+  return due !== null &amp;&amp; !task.done &amp;&amp; due &lt; today;
+}
+
+// src/app.js
+const dueDate = getDueDate(task);
+if (dueDate !== null) {
+  due.textContent = formatDue(dueDate, today);
+}</code></pre>
+      </div>
+    </div>
+    <h4>Zysk</h4>
+    <p>Jedno miejsce decyduje, czy zadanie ma termin, tak jak przy priorytecie. Znika rozbieżność „nie po terminie, ale z pustym terminem na ekranie”. Nowy przypadek brzegowy terminu testuje się w <code>node --test</code>, bez przeglądarki. Następne pole (<code>repeat</code> ze słowniczka) dostanie gotowy wzór do skopiowania.</p>
+    <h4>Ryzyko</h4>
+    <p><span class="tag two-way">dwukierunkowe</span> Format zapisu się nie zmienia, zmienia się tylko odczyt. Cofa się jednym <code>git revert</code>.</p>
+    <p><strong>Zasięg szkód:</strong> <code>isOverdue</code>, <code>countOverdue</code>, licznik „Po terminie” i napis terminu na karcie zadania. <code>isOverdue</code> i <code>countOverdue</code> mają testy; napis terminu w <code>app.js</code> nie ma testu jednostkowego ani e2e, więc trzeba go obejrzeć w przeglądarce. Danych w localStorage zmiana nie dotyka.</p>
+    <h4>Wysiłek</h4>
+    <p>Mały.</p>
+  </section>
+
+  <section class="card" id="p2">
+    <h3>2. „Zrobione na końcu” w czterech miejscach</h3>
+    <p class="where"><span class="tag kind">ta sama zasada w kilku miejscach</span> <span class="tag kind">płytki moduł</span> · <code>src/tasks.js:44</code>, <code>src/tasks.js:92–94</code>, <code>src/tasks.js:98–102</code>, <code>src/app.js:128</code></p>
+    <p>Zasadę „zrobione zadania na końcu” zapisano w <code>moveDoneToEnd</code>, drugi raz w <code>sortByPriority</code> (filtruje <code>done</code> od nowa), a stosują ją <code>addTask</code> i, osobno, interfejs. <code>toggleTask</code> sam tego nie robi, więc wołający musi pamiętać, żeby złożyć dwie funkcje w ustalonej kolejności. <code>restoreTask</code> już tego nie robi i nie musi, bo wstawia w dawne miejsce. Ta wiedza siedzi w głowie autora, nie w module.</p>
+    <div class="compare">
+      <div>
+        <h4>Przed</h4>
+<pre><code>// src/tasks.js:74–76
+export function toggleTask(tasks, id) {
+  return tasks.map((task) =&gt;
+    (task.id === id ? { ...task, done: !task.done } : task));
+}
+
+// src/app.js:128
+checkbox.addEventListener('change', () =&gt;
+  update(moveDoneToEnd(toggleTask(tasks, task.id))));
+
+// src/tasks.js:98–102
+export function sortByPriority(tasks) {
+  const active = tasks.filter((task) =&gt; !task.done);
+  active.sort(/* … */);
+  return [...active, ...tasks.filter((task) =&gt; task.done)];
+}</code></pre>
+      </div>
+      <div>
+        <h4>Po (szkic)</h4>
+<pre><code>// src/tasks.js
+// Zaznaczenie przenosi zrobione zadanie na koniec listy.
+export function toggleTask(tasks, id) {
+  return moveDoneToEnd(tasks.map((task) =&gt;
+    (task.id === id ? { ...task, done: !task.done } : task)));
+}
+
+export function sortByPriority(tasks) {
+  const [active, done] = splitDone(tasks); // jedno miejsce podziału
+  active.sort(/* … */);
+  return [...active, ...done];
+}
+
+// src/app.js – moveDoneToEnd znika z importów
+checkbox.addEventListener('change', () =&gt;
+  update(toggleTask(tasks, task.id)));</code></pre>
+      </div>
+    </div>
+    <h4>Zysk</h4>
+    <p><code>app.js</code> woła jedną funkcję na jedną czynność użytkownika. Zachowanie „po zaznaczeniu zadanie ląduje na końcu zapisanej listy” da się sprawdzić testem w <code>node --test</code>; dziś pilnuje go tylko kod interfejsu. Przy powtarzaniu (słowniczek: zaznaczenie tworzy kopię z kolejnym terminem) zmiana wejdzie do <code>toggleTask</code>, a nie do <code>app.js</code>.</p>
+    <h4>Ryzyko</h4>
+    <p><span class="tag two-way">dwukierunkowe</span> Zapisana kolejność zostaje taka sama jak dziś, bo interfejs i tak woła <code>moveDoneToEnd</code> po <code>toggleTask</code>. Cofa się jednym <code>git revert</code>.</p>
+    <p><strong>Zasięg szkód:</strong> zaznaczanie zadań i kolejność zapisu. Testy <code>toggleTask</code> i test zbiorczy „każda funkcja listy zwraca nową tablicę” obejmą zmianę; trzeba dopisać przypadek z kilkoma zadaniami. Zmiana testu w <code>tests/</code> wymaga zgody (hook <code>testy-pod-ochrona.mjs</code>).</p>
+    <h4>Wysiłek</h4>
+    <p>Mały.</p>
+  </section>
+
+  <section class="card" id="p3">
+    <h3>3. Cofnięcie usunięcia liczone w <code>app.js</code></h3>
+    <p class="where"><span class="tag kind">logika w interfejsie</span> · <code>src/app.js:57–96</code>, <code>src/app.js:112–117</code></p>
+    <p>Pozycję usuwanego zadania (<code>findIndex</code>), warunek „nie ma czego cofać” i regułę „komunikat znika przy następnej zmianie listy” (<code>setLastRemoved(null)</code> w <code>update</code>) liczy interfejs. <code>restoreTask</code> w <code>tasks.js</code> ma testy, ale para „usuń i zapamiętaj, skąd” już nie. Pilnuje jej tylko <code>e2e/cofnij.e2e.mjs</code>, który wymaga przeglądarki i nie wchodzi do <code>npm test</code> (decyzja 0004).</p>
+    <div class="compare">
+      <div>
+        <h4>Przed</h4>
+<pre><code>// src/app.js:71–79
+function removeWithUndo(id) {
+  const index = tasks.findIndex((task) =&gt; task.id === id);
+  if (index === -1) {
+    return;
+  }
+  const task = tasks[index];
+  update(removeTask(tasks, id));
+  setLastRemoved({ task, index });
+}
+
+// src/app.js:112–117
+function update(next) {
+  setLastRemoved(null);
+  tasks = next;
+  saveTasks(tasks);
+  render();
+}</code></pre>
+      </div>
+      <div>
+        <h4>Po (szkic)</h4>
+<pre><code>// src/tasks.js
+// Usunięcie z zapamiętaniem miejsca, do którego wróci
+// zadanie po cofnięciu. removed = null, gdy nie ma takiego id.
+export function removeTaskForUndo(tasks, id) {
+  const index = tasks.findIndex((task) =&gt; task.id === id);
+  if (index === -1) {
+    return { tasks: [...tasks], removed: null };
+  }
+  return { tasks: removeTask(tasks, id), removed: { task: tasks[index], index } };
+}
+
+// src/app.js – tylko stan paska i rysowanie
+function removeWithUndo(id) {
+  const result = removeTaskForUndo(tasks, id);
+  if (result.removed) {
+    update(result.tasks);
+    setLastRemoved(result.removed);
+  }
+}</code></pre>
+      </div>
+    </div>
+    <h4>Zysk</h4>
+    <p>Cała para „usuń / przywróć na dawne miejsce” jest w <code>tasks.js</code> i ma test „usunięcie, a potem <code>restoreTask</code> z <code>removed</code> daje listę wejściową” w <code>node --test</code>. <code>app.js</code> trzyma tylko stan widoczności paska. Wzór wróci przy kolejnych czynnościach do cofnięcia.</p>
+    <h4>Ryzyko</h4>
+    <p><span class="tag two-way">dwukierunkowe</span> Bez zmian w danych i na ekranie; cofa się jednym <code>git revert</code>. Nazwa nowej funkcji to pojęcie z kodu, więc trzeba ją dopisać do wiersza „Cofnięcie usunięcia” w słowniczku.</p>
+    <p><strong>Zasięg szkód:</strong> usuwanie zadania i przycisk „Cofnij”. Złe przeniesienie usunęłoby złe zadanie albo przywróciło je w złe miejsce; to widzi użytkownik. Osłona: testy jednostkowe plus <code>npm run test:e2e</code> (cofnięcie ma pełny scenariusz w <code>e2e/cofnij.e2e.mjs</code>).</p>
+    <h4>Wysiłek</h4>
+    <p>Średni.</p>
+  </section>
+
+  <section class="card" id="p4">
+    <h3>4. Treść zadania sprawdzana w formularzu i w <code>createTask</code></h3>
+    <p class="where"><span class="tag kind">logika w interfejsie</span> <span class="tag kind">ta sama zasada w kilku miejscach</span> · <code>src/app.js:173–184</code>, <code>src/tasks.js:26–32</code></p>
+    <p>Formularz sam sprawdza pustą treść (<code>input.value.trim()</code>), bo <code>createTask</code> przy złej treści rzuca wyjątek, którego interfejs nie łapie. Reguła „zadanie musi mieć treść” jest więc w dwóch miejscach, a każda nowa reguła w <code>createTask</code> (np. zły priorytet z podmienionego <code>&lt;select&gt;</code>) skończy się nieobsłużonym wyjątkiem w konsoli i brakiem reakcji formularza.</p>
+    <div class="compare">
+      <div>
+        <h4>Przed</h4>
+<pre><code>// src/app.js:173–179
+form.addEventListener('submit', (event) =&gt; {
+  event.preventDefault();
+  if (!input.value.trim()) {
+    input.focus();
+    return;
+  }
+  update(addTask(tasks, input.value, undefined,
+    dueInput.value, priorityInput.value));
+  // …</code></pre>
+      </div>
+      <div>
+        <h4>Po (szkic)</h4>
+<pre><code>// src/app.js
+form.addEventListener('submit', (event) =&gt; {
+  event.preventDefault();
+  let next;
+  try {
+    next = addTask(tasks, input.value, undefined,
+      dueInput.value, priorityInput.value);
+  } catch {
+    input.focus();   // regułę zna tylko createTask
+    return;
+  }
+  update(next);
+  // …</code></pre>
+      </div>
+    </div>
+    <h4>Zysk</h4>
+    <p>Reguły nowego zadania żyją tylko w <code>createTask</code> i tylko tam mają testy. Formularz reaguje tak samo na każdą odrzuconą wartość, także przyszłą. Później można pokazać komunikat z wyjątku („Zadanie musi mieć treść.”), który już jest po polsku.</p>
+    <h4>Ryzyko</h4>
+    <p><span class="tag two-way">dwukierunkowe</span> Zachowanie dla pustej treści zostaje to samo; cofa się jednym <code>git revert</code>.</p>
+    <p><strong>Zasięg szkód:</strong> tylko dodawanie zadania. Zbyt szeroki <code>catch</code> mógłby schować błąd programisty, dlatego warto łapać tylko błędy z <code>createTask</code>. Brak testu e2e dodawania; trzeba sprawdzić w przeglądarce pustą treść, same spacje i poprawne zadanie.</p>
+    <h4>Wysiłek</h4>
+    <p>Mały.</p>
+  </section>
+
+  <section class="card" id="p5">
+    <h3>5. Kroki widoku listy eksportowane tylko dla testów</h3>
+    <p class="where"><span class="tag kind">płytki moduł</span> · <code>src/tasks.js:98–135</code>, <code>tests/tasks.test.js:145–153</code>, <code>tests/tasks.test.js:226–321</code></p>
+    <p>Po commicie <code>82885fd</code> interfejs woła tylko <code>listView</code>. Mimo to <code>sortByPriority</code>, <code>filterTasks</code>, <code>searchTasks</code> i <code>countDone</code> zostały w publicznym interfejsie modułu. <code>countDone</code> nie woła nikt poza testem. Testy tych kroków łamią regułę 4 z <code>.claude/rules/testy.md</code> („Test woła tę funkcję, której używa reszta programu, np. <code>listView</code>, a nie osobno <code>sortByPriority</code>, <code>filterTasks</code> i <code>searchTasks</code>”). Interfejs <code>tasks.js</code> jest przez to szerszy niż to, czego potrzebuje program, a każda zmiana wewnątrz widoku listy psuje testy kroków.</p>
+    <div class="compare">
+      <div>
+        <h4>Przed</h4>
+<pre><code>// src/tasks.js:133–135 – nieużywane w programie
+export function countDone(tasks) {
+  return tasks.filter((task) =&gt; task.done).length;
+}
+
+// tests/tasks.test.js:315–321
+test('searchTasks działa razem z filterTasks', () =&gt; {
+  // …
+  assert.deepEqual(
+    searchTasks(filterTasks(tasks, 'done'), 'MLEKO')
+      .map((t) =&gt; t.id), [2]);
+});</code></pre>
+      </div>
+      <div>
+        <h4>Po (szkic)</h4>
+<pre><code>// src/tasks.js – kroki bez export, countDone usunięte
+function sortByPriority(tasks) { /* … */ }
+function filterTasks(tasks, filter) { /* … */ }
+function searchTasks(tasks, query) { /* … */ }
+
+// tests/tasks.test.js – ten sam przypadek przez listView
+test('listView: zrobione zadania pasujące do wyszukiwania', () =&gt; {
+  // …
+  assert.deepEqual(
+    ids(listView(tasks, { filter: 'done', query: 'MLEKO' }, TODAY)),
+    [2]);
+});</code></pre>
+      </div>
+    </div>
+    <h4>Zysk</h4>
+    <p>Mniejszy interfejs <code>tasks.js</code>: program i testy mówią o tym samym, czyli o widoku listy. Wnętrze <code>listView</code> (np. jedno przejście zamiast trzech) da się zmieniać bez przepisywania testów. Znika martwy kod <code>countDone</code>.</p>
+    <h4>Ryzyko</h4>
+    <p><span class="tag two-way">dwukierunkowe</span> Zmienia tylko eksporty i testy; nikt spoza repozytorium nie importuje <code>tasks.js</code>. Cofa się jednym <code>git revert</code>.</p>
+    <p><strong>Zasięg szkód:</strong> wyłącznie testy. Ryzyko polega na zgubieniu przypadku brzegowego przy przenoszeniu (np. uszkodzony priorytet <code>null</code> w sortowaniu, <code>tests/tasks.test.js:286</code>), dlatego każdy usuwany test musi mieć odpowiednik przez <code>listView</code>. Test zbiorczy (<code>tests/tasks.test.js:89</code>) trzeba zawęzić do funkcji, które zostaną publiczne. Zmiana w <code>tests/</code> wymaga zgody.</p>
+    <h4>Wysiłek</h4>
+    <p>Średni.</p>
+  </section>
+
+  <section class="card" id="p6">
+    <h3>6. Priorytet: wartości, etykiety i domyślny w trzech plikach</h3>
+    <p class="where"><span class="tag kind">ta sama zasada w kilku miejscach</span> · <code>src/tasks.js:14–15</code>, <code>src/tasks.js:25</code>, <code>index.html:33–37</code>, <code>src/app.js:182</code></p>
+    <p>Lista priorytetów i ich polskie nazwy są w <code>PRIORITIES</code> i <code>PRIORITY_LABELS</code>, a drugi raz, ręcznie, w <code>&lt;option&gt;</code> w <code>index.html</code>. Wartość domyślna <code>'normal'</code> jest w parametrze <code>createTask</code>, w <code>getPriority</code>, w atrybucie <code>selected</code> i w <code>app.js</code> po wysłaniu formularza.</p>
+    <div class="compare">
+      <div>
+        <h4>Przed</h4>
+<pre><code>&lt;!-- index.html:33–37 --&gt;
+&lt;select id="task-priority" aria-label="Priorytet"&gt;
+  &lt;option value="low"&gt;Niski&lt;/option&gt;
+  &lt;option value="normal" selected&gt;Normalny&lt;/option&gt;
+  &lt;option value="high"&gt;Wysoki&lt;/option&gt;
+&lt;/select&gt;
+
+// src/app.js:182
+priorityInput.value = 'normal';</code></pre>
+      </div>
+      <div>
+        <h4>Po (szkic)</h4>
+<pre><code>// src/tasks.js
+export const DEFAULT_PRIORITY = 'normal';
+
+// src/app.js – opcje z jednego źródła
+priorityInput.replaceChildren(...PRIORITIES.map((value) =&gt;
+  new Option(PRIORITY_LABELS[value], value,
+    value === DEFAULT_PRIORITY, value === DEFAULT_PRIORITY)));
+
+// po dodaniu zadania
+priorityInput.value = DEFAULT_PRIORITY;</code></pre>
+      </div>
+    </div>
+    <h4>Zysk</h4>
+    <p>Nazwy priorytetów ze słowniczka mieszkają w jednym miejscu. Dziś etykieta na karcie zadania („wysoki”) i w liście wyboru („Wysoki”) mogą się rozjechać bez żadnego testu. Nowy poziom priorytetu to zmiana w jednym pliku zamiast trzech.</p>
+    <h4>Ryzyko</h4>
+    <p><span class="tag two-way">dwukierunkowe</span> sama zmiana kodu. Uwaga na granicę z decyzją 0003: <strong>wartości domyślnej nie wolno zmienić</strong> (zmieniłaby znaczenie starych zadań), a z decyzją 0002: kody <code>low</code>, <code>normal</code>, <code>high</code> zostają. Stała tylko nazywa to, co już jest.</p>
+    <p><strong>Zasięg szkód:</strong> formularz dodawania. Wielka litera w opcjach zmieni się na małą, chyba że opcje dostaną osobne nazwy; to trzeba ustalić w słowniczku. Puste <code>&lt;select&gt;</code> przy błędzie w <code>app.js</code> zablokowałoby dodawanie zadań. Brak testu e2e formularza.</p>
+    <h4>Wysiłek</h4>
+    <p>Mały.</p>
+  </section>
+
+  <section class="card" id="p7">
+    <h3>7. Pojęcia bez wpisu w słowniczku, uszkodzony zapis pod trzema nazwami</h3>
+    <p class="where"><span class="tag kind">słowa niezgodne ze słowniczkiem</span> · <code>src/storage.js:4</code>, <code>src/storage.js:15</code>, <code>src/storage.js:24</code>, <code>src/app.js:49–55</code>, <code>index.html:47–49</code>, <code>docs/slowniczek.md</code></p>
+    <p>Kod używa pojęć, których słowniczek nie ustala, choć widać je na ekranie: <strong>termin</strong> (<code>dueDate</code>, „Termin: …”, występuje tylko w opisie „Po terminie”), <strong>zrobione</strong> (<code>done</code>, filtr „Zrobione”, „Zrobione: …” przy polu wyboru), <strong>filtr</strong> (<code>filter</code>, „Wszystkie”), <strong>wyszukiwanie</strong> (<code>query</code>, <code>searchTasks</code>, „Szukaj”), <strong>motyw</strong> (<code>theme</code> w kodzie, klucz <code>motyw</code>, „tryb jasny / ciemny” na ekranie). Najbardziej rozjechane jest jedno pojęcie, uszkodzony zapis: <code>corrupted</code> w <code>storage.js</code>, <code>recovery</code> w <code>app.js</code> i <code>index.html</code>, <code>backupBroken</code> / <code>BACKUP_KEY</code> dla kopii, a na ekranie „uszkodzony zapis”.</p>
+    <div class="compare">
+      <div>
+        <h4>Przed</h4>
+<pre><code>// src/storage.js:4, 15, 24
+export const BACKUP_KEY = 'lista-zadan.uszkodzone';
+function backupBroken(raw, storage) { /* … */ }
+// Zwraca { tasks, corrupted }.
+
+// src/app.js:49–53
+const recovery = document.querySelector('#recovery');
+function setRecoveryVisible(visible) { /* … */ }</code></pre>
+      </div>
+      <div>
+        <h4>Po (szkic)</h4>
+<pre><code>| Uszkodzony zapis | `corrupted`, kopia `BACKUP_KEY`
+|   | „Nie udało się odczytać zapisanych zadań…” |
+| Termin    | `dueDate` (RRRR-MM-DD)   | „Termin: …”, „dzisiaj”… |
+| Zrobione  | `done`                   | „zrobione” |
+| Filtr     | `filter`: `all`, `active`, `done` | „Wszystkie”, … |
+| Wyszukiwanie | `query`              | „Szukaj” |
+| Motyw     | `theme`, klucz `motyw`   | „tryb jasny / ciemny” |
+
+// src/app.js – jedna nazwa w kodzie
+const corruptedNotice = document.querySelector('#corrupted');</code></pre>
+      </div>
+    </div>
+    <h4>Zysk</h4>
+    <p>Słowniczek opisuje to, co już jest na ekranie, więc przy kolejnych funkcjach (np. powtarzaniu, które zależy od terminu) nie powstaną nowe synonimy. Jedna nazwa uszkodzonego zapisu ułatwia szukanie w kodzie.</p>
+    <h4>Ryzyko</h4>
+    <p><span class="tag two-way">dwukierunkowe</span> dla wpisów w słowniczku i zmiany nazw zmiennych i <code>id</code> w HTML. <span class="tag one-way">jednokierunkowe</span> dla kluczy localStorage: <code>lista-zadan.uszkodzone</code> i <code>motyw</code> <strong>nie zmieniamy</strong> (decyzja 0002), bo stare kopie i ustawienia u użytkowników przestałyby być znajdowane.</p>
+    <p><strong>Zasięg szkód:</strong> wpisy w słowniczku nie zmieniają działania. Zmiana nazwy <code>recovery</code> musi objąć <code>id</code> w <code>index.html</code> i <code>app.js</code> oraz klasę <code>.recovery</code> w <code>styles.css</code>; pominięcie jednego wyłączy komunikat o uszkodzonym zapisie, którego nie pokrywa żaden test e2e.</p>
+    <h4>Wysiłek</h4>
+    <p>Mały.</p>
+  </section>
+
+  <section class="card" id="p8">
+    <h3>8. Klucze localStorage zapisane poza <code>storage.js</code></h3>
+    <p class="where"><span class="tag kind">ta sama zasada w kilku miejscach</span> · <code>index.html:11</code>, <code>src/app.js:36</code>, <code>index.html:48</code>, <code>src/storage.js:4</code></p>
+    <p>Klucz motywu <code>'motyw'</code> jest wpisany dwa razy: w skrypcie w <code>&lt;head&gt;</code> (czyta) i w <code>app.js</code> (zapisuje). Nazwa klucza kopii <code>lista-zadan.uszkodzone</code> jest drugi raz w tekście komunikatu w <code>index.html</code>, obok stałej <code>BACKUP_KEY</code>. Skill <code>dane-zadan</code> mówi, że cała obsługa localStorage dla zadań żyje w <code>storage.js</code>; tekst komunikatu tej zasady nie łamie, ale jest kopią.</p>
+    <div class="compare">
+      <div>
+        <h4>Przed</h4>
+<pre><code>&lt;!-- index.html:11 --&gt;
+const saved = localStorage.getItem('motyw');
+
+// src/app.js:36
+localStorage.setItem('motyw', theme);
+
+&lt;!-- index.html:48 --&gt;
+… pod kluczem &lt;code&gt;lista-zadan.uszkodzone&lt;/code&gt;.</code></pre>
+      </div>
+      <div>
+        <h4>Po (szkic)</h4>
+<pre><code>&lt;!-- index.html: skrypt przed malowaniem zostaje,
+     klucz trafia do atrybutu, który czyta też app.js --&gt;
+&lt;html lang="pl" data-theme-key="motyw"&gt;
+
+// src/app.js
+const THEME_KEY = document.documentElement.dataset.themeKey;
+localStorage.setItem(THEME_KEY, theme);
+
+// komunikat: nazwa klucza wstawiana z BACKUP_KEY
+recoveryKey.textContent = BACKUP_KEY;</code></pre>
+      </div>
+    </div>
+    <h4>Zysk</h4>
+    <p>Niewielki: dwie kopie mniej. Skrypt w <code>&lt;head&gt;</code> musi zostać, żeby nie było błysku motywu, więc pełnego wspólnego źródła tu nie będzie. Warto zrobić przy okazji innej zmiany w tych plikach, nie osobno.</p>
+    <h4>Ryzyko</h4>
+    <p><span class="tag two-way">dwukierunkowe</span>, dopóki wartości kluczy zostają te same. Gdyby przy okazji zmienić wartość klucza, drzwi stają się <span class="tag one-way">jednokierunkowe</span>: użytkownicy tracą zapisany motyw albo nie znajdą kopii uszkodzonych zadań (decyzja 0002).</p>
+    <p><strong>Zasięg szkód:</strong> motyw po odświeżeniu i tekst komunikatu o uszkodzonym zapisie. Pomyłka w kluczu motywu jest widoczna od razu; pomyłka w komunikacie tylko przy uszkodzonych danych, bez testu.</p>
+    <h4>Wysiłek</h4>
+    <p>Mały.</p>
+  </section>
+
+  <h2>Czego nie znaleziono</h2>
+  <ul>
+    <li><strong>Decyzja 0001</strong> (bez zależności): <code>package.json</code> ma tylko <code>devDependencies</code> (ESLint, Stylelint, Playwright); <code>src/</code> nie importuje pakietów npm.</li>
+    <li><strong>Decyzja 0002</strong> (localStorage bez wersji): klucz <code>lista-zadan</code> i kody priorytetu bez zmian w ostatnich 30 commitach; <code>restoreTask</code> zachowuje wszystkie pola zadania.</li>
+    <li><strong>Decyzja 0003</strong> poza terminem: <code>createTask</code> nie zapisuje priorytetu <code>normal</code> ani pustego terminu; jedynym odstępstwem jest brak funkcji odczytu terminu (<a href="#p1">problem 1</a>).</li>
+    <li><strong>Decyzja 0004</strong> (Playwright): testy e2e w <code>e2e/*.e2e.mjs</code>, poza <code>npm test</code>, aplikacja nie importuje Playwrighta.</li>
+    <li><strong>Logika widoku listy</strong> (kolejność, filtr, wyszukiwanie, liczniki, komunikat pustej listy) jest już w <code>listView</code>; <code>render()</code> w <code>app.js</code> tylko rysuje.</li>
+    <li><strong>Nazwy ze słowniczka</strong> (treść, priorytet, do zrobienia, po terminie, cofnięcie usunięcia, widok listy) są używane zgodnie z tabelą w kodzie i na ekranie.</li>
+    <li><strong>Konfiguracje linterów</strong>: bez powielonych reguł i bez sprzeczności z <code>.claude/rules/</code>.</li>
+  </ul>
+</main>
+</body>
+</html>
